@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Perfect Day ~ Interactive Scrapbook</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fff2f5;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-color: #5c4033;
+            --accent-pink: #ffb6c1;
+            --accent-soft: #ffe4e1;
+            --accent-dark: #ff8fa3;
+            --shadow: 0 15px 35px rgba(255, 182, 193, 0.35);
+        }
+
+        body.dark-vibe {
+            --bg-color: #231924;
+            --card-bg: rgba(45, 33, 48, 0.9);
+            --text-color: #f3e8ff;
+            --accent-pink: #ca96ff;
+            --accent-soft: #3b2b40;
+            --accent-dark: #b16eff;
+            --shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient floating elements background layer */
+        .sparkle-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 750px;
+            background: var(--card-bg);
+            border: 3px dashed var(--accent-pink);
+            border-radius: 40px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Ribbon Header Decor */
+        .ribbon-banner {
+            background: var(--accent-pink);
+            color: white;
+            padding: 8px 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--accent-dark);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            font-style: italic;
+            opacity: 0.85;
+            margin-bottom: 40px;
+        }
+
+        /* Widget Row 1: Lo-Fi Ambient Player Box */
+        .lofi-widget {
+            background: var(--accent-soft);
+            border-radius: 20px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            border: 1px solid rgba(255,182,193,0.3);
+        }
+
+        .music-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .vinyl-disc {
+            font-size: 2.2rem;
+            animation: spinDisc 3.5s linear infinite;
+            animation-play-state: paused;
+            display: inline-block;
+        }
+
+        .vinyl-disc.playing {
+            animation-play-state: running;
+        }
+
+        @keyframes spinDisc {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Interactive Element 1: Mood Tracker Dashboard */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: var(--accent-dark);
+            text-align: left;
+            border-bottom: 2px dotted var(--accent-pink);
+            padding-bottom: 5px;
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .mood-card {
+            background: var(--bg-color);
+            border: 2px solid transparent;
+            border-radius: 18px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: transform 0.3s frame, border-color 0.3s;
+        }
+
+        .mood-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-pink);
+        }
+
+        .mood-card.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-dark);
+            transform: scale(1.02);
+        }
+
+        .mood-card span {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Interactive Element 2: Polaroid Scrapbook Grid */
+        .polaroid-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .polaroid-card {
+            background: white;
+            padding: 12px 12px 25px 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+            border-radius: 4px;
+            transform: rotate(-1.5deg);
+            cursor: pointer;
+        }
+
+        .polaroid-card:nth-child(2) {
+            transform: rotate(2deg);
+        }
+
+        .polaroid-card:nth-child(3) {
+            transform: rotate(-1deg);
+        }
+
+        .polaroid-card:hover {
+            transform: scale(1.04) rotate(0deg);
+            box-shadow: 0 15px 25px rgba(255,182,193,0.25);
+            z-index: 5;
+        }
+
+        .polaroid-img-placeholder {
+            width: 100%;
+            height: 140px;
+            background: var(--accent-soft);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .polaroid-caption {
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: #5c4033;
+        }
+
+        /* Interactive Element 3: Live Postcard Customizer Engine */
+        .postcard-builder {
+            background: var(--accent-soft);
+            border-radius: 24px;
+            padding: 25px;
+            text-align: left;
+            margin-bottom: 35px;
+        }
+
+        .postcard-canvas {
+            background: #fffcf5;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 160px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.02);
+            color: #4a3329;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .postcard-canvas h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            color: var(--accent-dark);
+        }
+
+        .postcard-text-preview {
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            line-height: 1.3;
+            min-height: 80px;
+        }
+
+        .postcard-stamp {
+            position: absolute;
+            top: 15px; right: 15px;
+            width: 45px; height: 50px;
+            border: 2px dashed var(--accent-pink);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            background: white;
+            transform: rotate(5deg);
+        }
+
+        .input-bar {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 14px;
+            border: 1px solid var(--accent-pink);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        /* Action Controls Layout Row */
+        .footer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-dark));
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 143, 163, 0.25);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 143, 163, 0.35);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .sparkle-node {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUpAnimation 1s ease-out forwards;
+            font-size: 1.3rem;
+            z-index: 100;
+        }
+
+        @keyframes floatUpAnimation {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-70px) scale(1.5) rotate(25deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sparkle-canvas" id="canvas-overlay"></div>
+
+    <div class="main-wrapper">
+        <div class="ribbon-banner">Chapter 01 // Dream Space</div>
+        <h1>A Perfect Day ✨</h1>
+        <p class="subtitle">An interactive visual collection of cozy thoughts, soft textures, and simple joy.</p>
+        
+        <!-- Premium Lo-Fi Audio Block Node -->
+        <div class="lofi-widget">
+            <div class="music-details">
